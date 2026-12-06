@@ -7,14 +7,16 @@ namespace Poker.BrowserTests;
 public sealed class PokerDomainTests
 {
     [Test]
-    public void HandStartsWithNoForcedBetAndDealsPrivateCards()
+    public void HandStartsWithFiftyThousandAntePerPlayerAndDealsPrivateCards()
     {
         var room = CreateTwoPlayerRoom();
         room.StartHand(room.HostPlayerId);
 
-        Assert.That(room.Pot, Is.Zero);
+        Assert.That(room.Pot, Is.EqualTo(2 * PokerRoom.AnteAmount));
         Assert.That(room.CurrentBet, Is.Zero);
-        Assert.That(room.Players.All(player => player.Chips == PokerRoom.StartingChips), Is.True);
+        Assert.That(room.Players.All(player => player.Chips == PokerRoom.StartingChips - PokerRoom.AnteAmount), Is.True);
+        Assert.That(room.Players.All(player => player.HandContribution == PokerRoom.AnteAmount), Is.True);
+        Assert.That(room.Players.All(player => player.StreetContribution == 0), Is.True);
         Assert.That(room.Players.All(player => player.HoleCards.Count == 2), Is.True);
         Assert.That(room.CurrentPlayerId, Is.EqualTo(room.Players[1].Id));
     }
@@ -30,10 +32,26 @@ public sealed class PokerDomainTests
         Assert.Throws<InvalidOperationException>(() => room.Act(host.Id, PlayerAction.Check));
         Assert.Throws<InvalidOperationException>(() => room.Act(guest.Id, PlayerAction.Bet, 9_999));
         room.Act(guest.Id, PlayerAction.Bet, PokerRoom.MinimumBet);
-        Assert.That(room.Pot, Is.EqualTo(PokerRoom.MinimumBet));
+        Assert.That(room.Pot, Is.EqualTo(2 * PokerRoom.AnteAmount + PokerRoom.MinimumBet));
         Assert.That(room.CurrentPlayerId, Is.EqualTo(host.Id));
         room.Act(host.Id, PlayerAction.Call);
         Assert.That(room.CommunityCards, Has.Count.EqualTo(3));
+        Assert.That(room.Pot, Is.EqualTo(2 * PokerRoom.AnteAmount + 2 * PokerRoom.MinimumBet));
+    }
+
+    [Test]
+    public void PreFlopCallContributesTenThousandEvenWhenOpeningBetIsHigher()
+    {
+        var room = CreateTwoPlayerRoom();
+        var host = room.Players[0];
+        var guest = room.Players[1];
+        room.StartHand(host.Id);
+
+        room.Act(guest.Id, PlayerAction.Bet, 20_000);
+        room.Act(host.Id, PlayerAction.Call);
+
+        Assert.That(room.Pot, Is.EqualTo(2 * PokerRoom.AnteAmount + 30_000));
+        Assert.That(host.Chips, Is.EqualTo(PokerRoom.StartingChips - PokerRoom.AnteAmount - 10_000));
     }
 
     [Test]

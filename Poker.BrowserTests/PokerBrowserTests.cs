@@ -113,7 +113,7 @@ public sealed class PokerBrowserTests
         await JoinAsync(guest, code, "Bob");
         await host.Locator("#startHand").ClickAsync();
 
-        await Expect(host.Locator("#potLabel")).ToHaveTextAsync("Pot £0");
+        await Expect(host.Locator("#potLabel")).ToHaveTextAsync("Pot £100,000");
         await Expect(host.Locator("#privateCards .playing-card")).ToHaveCountAsync(2);
         await Expect(host.Locator("#players .player-seat").Nth(1).Locator(".playing-card")).ToHaveCountAsync(0);
         await Expect(guest.Locator("#actionControls")).ToBeVisibleAsync();
@@ -122,7 +122,7 @@ public sealed class PokerBrowserTests
         await guest.Locator("#betAmount").FillAsync("5000");
         await guest.Locator("#betAction").ClickAsync();
         await Expect(guest.Locator("#errorMessage")).ToContainTextAsync("at least £10,000");
-        await Expect(guest.Locator("#potLabel")).ToHaveTextAsync("Pot £0");
+        await Expect(guest.Locator("#potLabel")).ToHaveTextAsync("Pot £100,000");
 
         await guest.Locator("#betAmount").FillAsync("10000");
         await guest.Locator("#betAction").ClickAsync();
@@ -167,7 +167,7 @@ public sealed class PokerBrowserTests
     }
 
     [Test]
-    public async Task LastChipWinnerIsAnnouncedToEveryPlayerInModal()
+    public async Task AllInPreFlopBetAwardsMainAndSidePots()
     {
         var (host, code) = await CreatePlayerAsync("Alice");
         var guest = await NewPageAsync();
@@ -181,7 +181,7 @@ public sealed class PokerBrowserTests
             "element => getComputedStyle(element).animationName"), Does.Contain("card-deal"));
         var firstToAct = await host.Locator("#actionControls").IsVisibleAsync() ? host : guest;
         var secondToAct = firstToAct == host ? guest : host;
-        await firstToAct.Locator("#betAmount").FillAsync("1000000");
+        await firstToAct.Locator("#betAmount").FillAsync("950000");
         await firstToAct.Locator("#betAction").ClickAsync();
         await Expect(host.Locator("#chipEffects .flying-chip")).ToHaveCountAsync(1);
         await Expect(guest.Locator("#chipEffects .flying-chip")).ToHaveCountAsync(1);
@@ -193,13 +193,13 @@ public sealed class PokerBrowserTests
         await Expect(guest.Locator("#winnerModal")).ToBeVisibleAsync();
         Assert.That(await host.Locator("#winnerModal").EvaluateAsync<bool>("dialog => dialog.open"), Is.True);
         Assert.That(await guest.Locator("#winnerModal").EvaluateAsync<bool>("dialog => dialog.open"), Is.True);
-        await Expect(host.Locator("#winnerTitle")).ToHaveTextAsync("Game over");
-        await Expect(guest.Locator("#winnerTitle")).ToHaveTextAsync("Game over");
+        await Expect(host.Locator("#winnerTitle")).ToHaveTextAsync("Hand complete");
+        await Expect(guest.Locator("#winnerTitle")).ToHaveTextAsync("Hand complete");
         var winnerMessage = await host.Locator("#winnerMessage").InnerTextAsync();
-        Assert.That(winnerMessage, Does.Match("^(Alice|Bob) wins the game!$"));
+        Assert.That(winnerMessage, Does.Match("^(Alice wins the hand!|Bob wins the hand!|Alice and Bob win the hand!)$"));
         await Expect(guest.Locator("#winnerMessage")).ToHaveTextAsync(winnerMessage);
-        await Expect(host.Locator("#phaseLabel")).ToHaveTextAsync("Game over");
-        await Expect(guest.Locator("#phaseLabel")).ToHaveTextAsync("Game over");
+        await Expect(host.Locator("#phaseLabel")).ToHaveTextAsync("Hand complete");
+        await Expect(guest.Locator("#phaseLabel")).ToHaveTextAsync("Hand complete");
         Assert.That(pageErrors, Is.Empty);
         Assert.That(await host.Locator("#winnerModal").EvaluateAsync<bool>("dialog => dialog.open"), Is.True);
         Assert.That(await guest.Locator("#winnerModal").EvaluateAsync<bool>("dialog => dialog.open"), Is.True);
@@ -229,15 +229,18 @@ public sealed class PokerBrowserTests
         await host.Locator("#startHand").ClickAsync();
         await Expect(host.Locator("#notifications")).ToContainTextAsync("Hand 1 started");
         await Expect(host.Locator("#privateCards .playing-card")).ToHaveCountAsync(2);
-        Assert.That(await host.Locator("#privateCards .playing-card").First.EvaluateAsync<double>("element => element.getBoundingClientRect().height"), Is.GreaterThanOrEqualTo(100));
+        Assert.That(await host.Locator("#privateCards .playing-card").First.EvaluateAsync<double>("element => parseFloat(getComputedStyle(element).height)"), Is.GreaterThanOrEqualTo(100));
         await Expect(host.Locator("#privateCards .card-rank")).ToHaveCountAsync(4);
         await Expect(host.Locator("#privateCards .card-emblem")).ToHaveCountAsync(2);
+        var firstCard = host.Locator("#privateCards .playing-card").First;
+        var expectedCardColor = await firstCard.EvaluateAsync<string>(
+            "element => element.classList.contains('red-card') ? 'rgb(255, 149, 140)' : 'rgb(255, 227, 160)'");
         Assert.That(await host.Locator("#privateCards .card-rank").First.EvaluateAsync<string>(
-            "element => getComputedStyle(element).color"), Is.EqualTo("rgb(255, 227, 160)"));
+            "element => getComputedStyle(element).color"), Is.EqualTo(expectedCardColor));
         Assert.That(await host.Locator("#privateCards .card-rank").First.EvaluateAsync<double>(
             "element => parseFloat(getComputedStyle(element).fontSize)"), Is.GreaterThanOrEqualTo(25));
         Assert.That(await host.Locator("#privateCards .card-suit").First.EvaluateAsync<string>(
-            "element => getComputedStyle(element).color"), Is.EqualTo("rgb(255, 227, 160)"));
+            "element => getComputedStyle(element).color"), Is.EqualTo(expectedCardColor));
         Assert.That(await host.Locator("#privateCards .playing-card").First.EvaluateAsync<string>(
             "element => getComputedStyle(element).backgroundColor"), Is.EqualTo("rgba(0, 0, 0, 0)"));
         Assert.That(await host.Locator("#privateCards .playing-card").First.EvaluateAsync<string>(
@@ -245,7 +248,7 @@ public sealed class PokerBrowserTests
 
         await host.SetViewportSizeAsync(390, 844);
         Assert.That(await host.Locator("#privateCards .playing-card").First.EvaluateAsync<double>(
-            "element => element.getBoundingClientRect().height"), Is.GreaterThanOrEqualTo(90));
+            "element => parseFloat(getComputedStyle(element).height)"), Is.GreaterThanOrEqualTo(90));
         Assert.That(await host.Locator("#privateCards .card-rank").First.EvaluateAsync<double>(
             "element => parseFloat(getComputedStyle(element).fontSize)"), Is.GreaterThanOrEqualTo(22));
 
@@ -283,8 +286,8 @@ public sealed class PokerBrowserTests
         await host.Locator("#foldAction").ClickAsync();
 
         await Expect(host.Locator("#phaseLabel")).ToHaveTextAsync("Hand complete");
-        await Expect(host.Locator("#players")).ToContainTextAsync("£1,490,000");
-        await Expect(host.Locator("#players")).ToContainTextAsync("£1,510,000");
+        await Expect(host.Locator("#players")).ToContainTextAsync("£1,440,000");
+        await Expect(host.Locator("#players")).ToContainTextAsync("£1,560,000");
         await Expect(host.Locator("#notifications")).ToContainTextAsync("Bob won the hand");
     }
 

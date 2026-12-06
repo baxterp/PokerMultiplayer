@@ -6,6 +6,7 @@ public sealed class PokerRoom
 {
     public const long StartingChips = 1_000_000;
     public const long MinimumBet = 10_000;
+    public const long AnteAmount = 50_000;
     public const int MaximumPlayers = 4;
     public const int MaximumNameLength = 24;
 
@@ -106,7 +107,7 @@ public sealed class PokerRoom
         CurrentBet = 0;
         MinimumRaise = MinimumBet;
         CommunityCards.Clear();
-        Message = $"Hand {HandNumber} started. No blinds are posted.";
+        Message = $"Hand {HandNumber} started. Each player posted a £{AnteAmount:N0} ante.";
         HandWinnerNames.Clear();
         LastActionAmount = 0;
         LastActionNumber = 0;
@@ -119,6 +120,15 @@ public sealed class PokerRoom
             player.HandContribution = 0;
         }
 
+        foreach (var player in players)
+        {
+            var ante = Math.Min(player.Chips, AnteAmount);
+            player.Chips -= ante;
+            player.HandContribution += ante;
+            Pot += ante;
+            player.AllIn = player.Chips == 0;
+        }
+
         Deck = CreateDeck();
         var button = players.FirstOrDefault(player => player.Id == ButtonPlayerId) ?? players[0];
         ButtonPlayerId = button.Id;
@@ -129,8 +139,15 @@ public sealed class PokerRoom
         }
 
         Phase = GamePhase.PreFlop;
-        PendingPlayerIds = players.Select(player => player.Id).ToList();
-        SetNextPlayer(button.Id);
+        PendingPlayerIds = players.Where(player => !player.AllIn).Select(player => player.Id).ToList();
+        if (PendingPlayerIds.Count == 0)
+        {
+            AdvanceOrRunOut();
+        }
+        else
+        {
+            SetNextPlayer(button.Id);
+        }
     }
 
     public void Act(Guid playerId, PlayerAction action, long targetContribution = 0)
@@ -161,7 +178,10 @@ public sealed class PokerRoom
                 {
                     throw new InvalidOperationException("There is no bet to call.");
                 }
-                Contribute(player, Math.Min(player.Chips, CurrentBet - player.StreetContribution));
+                var callAmount = Phase == GamePhase.PreFlop
+                    ? MinimumBet
+                    : CurrentBet - player.StreetContribution;
+                Contribute(player, Math.Min(player.Chips, callAmount));
                 break;
             case PlayerAction.Bet:
             case PlayerAction.Raise:
