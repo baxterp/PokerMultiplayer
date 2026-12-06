@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Poker.BrowserTests/Poker.BrowserTests.csproj" />
+  <Project Path="Poker.csproj" />
+</Solution>

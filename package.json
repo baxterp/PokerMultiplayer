@@ -1,0 +1,7 @@
+{
+  "name": "poker-web",
+  "private": true,
+  "dependencies": {
+    "@microsoft/signalr": "10.0.0"
+  }
+}
