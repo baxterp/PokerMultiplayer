@@ -1,0 +1,3 @@
+﻿Make current player's box red
+Player should not check after matching another player's bet
+Players should be able to keep betting until they all check a hand
