@@ -370,6 +370,13 @@ body {
   min-height: 120px;
 }
 
+.best-hand-label {
+  margin: 6px 0 0;
+  color: #ffe28a;
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
 .playing-card {
   position: relative;
   display: inline-flex;

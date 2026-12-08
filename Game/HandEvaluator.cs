@@ -64,6 +64,98 @@ public static class HandEvaluator
         return best!;
     }
 
+    public static string? DescribeBest(IEnumerable<Card> cards)
+    {
+        var allCards = cards.ToArray();
+        if (allCards.Length == 0)
+        {
+            return null;
+        }
+
+        var value = allCards.Length >= 5 ? BestOf(allCards) : EvaluateIncomplete(allCards);
+        return value.Category switch
+        {
+            HandCategory.HighCard => $"{RankName(value.TieBreakers[0])} high",
+            HandCategory.Pair => $"Pair of {RankPlural(value.TieBreakers[0])}",
+            HandCategory.TwoPair => $"Two pair, {RankPlural(value.TieBreakers[0])} and {RankPlural(value.TieBreakers[1])}",
+            HandCategory.ThreeOfAKind => $"Three of a kind, {RankPlural(value.TieBreakers[0])}",
+            HandCategory.Straight => $"{RankName(value.TieBreakers[0])}-high straight",
+            HandCategory.Flush => $"{RankName(value.TieBreakers[0])}-high flush",
+            HandCategory.FullHouse => $"Full house, {RankPlural(value.TieBreakers[0])} over {RankPlural(value.TieBreakers[1])}",
+            HandCategory.FourOfAKind => $"Four of a kind, {RankPlural(value.TieBreakers[0])}",
+            HandCategory.StraightFlush => $"{RankName(value.TieBreakers[0])}-high straight flush",
+            _ => throw new ArgumentOutOfRangeException(nameof(cards))
+        };
+    }
+
+    private static HandValue EvaluateIncomplete(IReadOnlyCollection<Card> cards)
+    {
+        var groups = cards.GroupBy(card => (int)card.Rank)
+            .Select(group => (Rank: group.Key, Count: group.Count()))
+            .OrderByDescending(group => group.Count)
+            .ThenByDescending(group => group.Rank)
+            .ToArray();
+
+        if (groups[0].Count == 4)
+        {
+            return new HandValue(HandCategory.FourOfAKind, [groups[0].Rank]);
+        }
+
+        if (groups[0].Count == 3)
+        {
+            return new HandValue(HandCategory.ThreeOfAKind, [groups[0].Rank]);
+        }
+
+        var pairs = groups.Where(group => group.Count == 2).Select(group => group.Rank).OrderDescending().ToArray();
+        if (pairs.Length >= 2)
+        {
+            return new HandValue(HandCategory.TwoPair, pairs);
+        }
+
+        if (pairs.Length == 1)
+        {
+            return new HandValue(HandCategory.Pair, [pairs[0]]);
+        }
+
+        return new HandValue(HandCategory.HighCard, [groups[0].Rank]);
+    }
+
+    private static string RankName(int rank) => ((Rank)rank) switch
+    {
+        Rank.Two => "Two",
+        Rank.Three => "Three",
+        Rank.Four => "Four",
+        Rank.Five => "Five",
+        Rank.Six => "Six",
+        Rank.Seven => "Seven",
+        Rank.Eight => "Eight",
+        Rank.Nine => "Nine",
+        Rank.Ten => "Ten",
+        Rank.Jack => "Jack",
+        Rank.Queen => "Queen",
+        Rank.King => "King",
+        Rank.Ace => "Ace",
+        _ => throw new ArgumentOutOfRangeException(nameof(rank))
+    };
+
+    private static string RankPlural(int rank) => ((Rank)rank) switch
+    {
+        Rank.Two => "Twos",
+        Rank.Three => "Threes",
+        Rank.Four => "Fours",
+        Rank.Five => "Fives",
+        Rank.Six => "Sixes",
+        Rank.Seven => "Sevens",
+        Rank.Eight => "Eights",
+        Rank.Nine => "Nines",
+        Rank.Ten => "Tens",
+        Rank.Jack => "Jacks",
+        Rank.Queen => "Queens",
+        Rank.King => "Kings",
+        Rank.Ace => "Aces",
+        _ => throw new ArgumentOutOfRangeException(nameof(rank))
+    };
+
     private static HandValue EvaluateFive(IReadOnlyCollection<Card> cards)
     {
         var ranks = cards.Select(card => (int)card.Rank).OrderDescending().ToArray();

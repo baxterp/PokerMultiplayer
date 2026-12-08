@@ -72,7 +72,8 @@ public sealed record PlayerView(
     bool AllIn,
     bool IsConnected,
     IReadOnlyList<Card>? HoleCards,
-    long StreetContribution);
+    long StreetContribution,
+    string? BestHandName);
 
 public sealed record GameView(
     string Code,

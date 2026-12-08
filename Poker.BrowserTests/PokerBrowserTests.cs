@@ -120,7 +120,11 @@ public sealed class PokerBrowserTests
         Assert.That(await host.Locator("#equityValue").InnerTextAsync(), Does.Match("^\\d{1,3}%$"));
         Assert.That(await host.Locator("#equityProgress").EvaluateAsync<double>("element => Number(element.value)"), Is.InRange(0, 100));
         await Expect(host.Locator("#privateCards .playing-card")).ToHaveCountAsync(2);
+        await Expect(host.Locator("#privateBestHand")).ToBeVisibleAsync();
+        Assert.That(await host.Locator("#privateBestHand").InnerTextAsync(), Does.StartWith("Current best hand: "));
+        await Expect(host.Locator("#players .player-seat").First.Locator(".best-hand-label")).ToBeVisibleAsync();
         await Expect(host.Locator("#players .player-seat").Nth(1).Locator(".playing-card")).ToHaveCountAsync(0);
+        await Expect(host.Locator("#players .player-seat").Nth(1).Locator(".best-hand-label")).ToHaveCountAsync(0);
         await Expect(guest.Locator("#actionControls")).ToBeVisibleAsync();
         await Expect(guest.Locator("#checkAction")).ToBeEnabledAsync();
         await Expect(guest.Locator("#callAction")).ToBeDisabledAsync();
@@ -150,6 +154,7 @@ public sealed class PokerBrowserTests
         await Expect(host.Locator("#notifications")).ToContainTextAsync("Showdown complete. Payouts have been awarded.");
         await Expect(host.Locator("#communityCards .playing-card")).ToHaveCountAsync(5);
         await Expect(host.Locator("#phaseLabel")).ToHaveTextAsync("Hand complete");
+        await Expect(host.Locator("#players .player-seat").Nth(1).Locator(".best-hand-label")).ToBeVisibleAsync();
         await Expect(host.Locator("#winnerModal")).ToBeVisibleAsync();
         await Expect(guest.Locator("#winnerModal")).ToBeVisibleAsync();
         await Expect(host.Locator("#winnerTitle")).ToHaveTextAsync("Hand complete");

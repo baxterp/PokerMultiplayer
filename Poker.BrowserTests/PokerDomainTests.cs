@@ -77,6 +77,20 @@ public sealed class PokerDomainTests
     }
 
     [Test]
+    public void HandDescriptionsNamePreFlopPairsAndCompletedHands()
+    {
+        Card[] pair = [new(Rank.Ace, Suit.Clubs), new(Rank.Ace, Suit.Spades)];
+        Card[] fullHouse =
+        [
+            new(Rank.King, Suit.Clubs), new(Rank.King, Suit.Diamonds), new(Rank.King, Suit.Hearts),
+            new(Rank.Two, Suit.Hearts), new(Rank.Two, Suit.Spades)
+        ];
+
+        Assert.That(HandEvaluator.DescribeBest(pair), Is.EqualTo("Pair of Aces"));
+        Assert.That(HandEvaluator.DescribeBest(fullHouse), Is.EqualTo("Full house, Kings over Twos"));
+    }
+
+    [Test]
     public void DisconnectSplitsRemainingStackAcrossOtherPlayers()
     {
         var room = PokerRoom.Create("1234", "Alice", "alice", DateTimeOffset.UtcNow);
@@ -101,12 +115,15 @@ public sealed class PokerDomainTests
         var view = room.ViewFor(room.HostPlayerId);
 
         Assert.That(view.Players.Single(player => player.Id == room.HostPlayerId).HoleCards, Has.Count.EqualTo(2));
+        Assert.That(view.Players.Single(player => player.Id == room.HostPlayerId).BestHandName, Is.Not.Null.And.Not.Empty);
         Assert.That(view.Players.Single(player => player.Id != room.HostPlayerId).HoleCards, Is.Null);
+        Assert.That(view.Players.Single(player => player.Id != room.HostPlayerId).BestHandName, Is.Null);
         Assert.That(view.PlayerEquity, Is.InRange(0, 1));
 
         var otherView = room.ViewFor(room.Players[1].Id);
         Assert.That(otherView.PlayerEquity, Is.InRange(0, 1));
         Assert.That(otherView.Players.Single(player => player.Id == room.HostPlayerId).HoleCards, Is.Null);
+        Assert.That(otherView.Players.Single(player => player.Id == room.Players[1].Id).BestHandName, Is.Not.Null.And.Not.Empty);
     }
 
     [Test]

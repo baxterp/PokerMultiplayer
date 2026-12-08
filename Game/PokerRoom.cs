@@ -287,15 +287,20 @@ public sealed class PokerRoom
     {
         var activePlayer = ActivePlayers.FirstOrDefault(player => player.Id == playerId);
         var reveal = Phase == GamePhase.Complete || WinnerPlayerId is not null;
-        var visiblePlayers = ActivePlayers.Select(player => new PlayerView(
-            player.Id,
-            player.Name,
-            player.Chips,
-            player.Folded,
-            player.AllIn,
-            player.ConnectionId is not null,
-            reveal && !player.Folded || player.Id == playerId ? player.HoleCards.ToArray() : null,
-            player.StreetContribution)).ToArray();
+        var visiblePlayers = ActivePlayers.Select(player =>
+        {
+            var cardsAreVisible = (reveal && !player.Folded || player.Id == playerId) && player.HoleCards.Count == 2;
+            return new PlayerView(
+                player.Id,
+                player.Name,
+                player.Chips,
+                player.Folded,
+                player.AllIn,
+                player.ConnectionId is not null,
+                cardsAreVisible ? player.HoleCards.ToArray() : null,
+                player.StreetContribution,
+                cardsAreVisible ? HandEvaluator.DescribeBest(player.HoleCards.Concat(CommunityCards)) : null);
+        }).ToArray();
         double? playerEquity = activePlayer is not null && !activePlayer.Folded && IsHandInProgress()
             ? PokerEquityCalculator.Calculate(
                 activePlayer.HoleCards,

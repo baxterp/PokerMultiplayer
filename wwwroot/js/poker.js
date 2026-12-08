@@ -341,6 +341,12 @@
 										knownHoleCards.set(playerKey, new Set(player.holeCards.map(cardKey)));
 								seat.append(cards);
 						}
+						if (player.bestHandName) {
+								const bestHand = document.createElement("span");
+								bestHand.className = "best-hand-label";
+								bestHand.textContent = `Best hand: ${player.bestHandName}`;
+								seat.append(bestHand);
+						}
 						players.append(seat);
 						previousStacks.set(player.id.toLowerCase(), player.chips);
 						if (handChanged) {
@@ -357,6 +363,9 @@
 				const privateCards = byId("privateCards");
 				const self = state.players.find(player => player.id.toLowerCase() === playerId);
 				updateCards(privateCards, self?.holeCards || [], handChanged);
+				const privateBestHand = byId("privateBestHand");
+				privateBestHand.hidden = !self?.bestHandName;
+				privateBestHand.textContent = self?.bestHandName ? `Current best hand: ${self.bestHandName}` : "";
 				renderEquity(state);
 
 				const phaseWaiting = state.phase === 0;
