@@ -296,6 +296,12 @@ public sealed class PokerRoom
             player.ConnectionId is not null,
             reveal && !player.Folded || player.Id == playerId ? player.HoleCards.ToArray() : null,
             player.StreetContribution)).ToArray();
+        double? playerEquity = activePlayer is not null && !activePlayer.Folded && IsHandInProgress()
+            ? PokerEquityCalculator.Calculate(
+                activePlayer.HoleCards,
+                CommunityCards,
+                Contenders().Count(player => player.Id != activePlayer.Id))
+            : null;
 
         return new GameView(
             Code,
@@ -317,7 +323,8 @@ public sealed class PokerRoom
             WinnerPlayerId is not null || Phase == GamePhase.Closed && HandNumber > 0,
             LastActionAmount,
             LastActionPlayerId,
-            LastActionNumber);
+            LastActionNumber,
+            playerEquity);
     }
 
     private PokerPlayer NewPlayer(string name, string connectionId)

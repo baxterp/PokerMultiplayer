@@ -245,6 +245,22 @@
 				return new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 }).format(amount);
 		}
 
+		function renderEquity(state) {
+				const meter = byId("equityMeter");
+				const equity = state.playerEquity;
+				if (typeof equity !== "number" || !Number.isFinite(equity)) {
+						meter.hidden = true;
+						return;
+				}
+
+				const percentage = Math.round(Math.max(0, Math.min(1, equity)) * 100);
+				meter.hidden = false;
+				byId("equityValue").textContent = `${percentage}%`;
+				const progress = byId("equityProgress");
+				progress.value = percentage;
+				progress.setAttribute("aria-valuetext", `${percentage}% estimated equity`);
+		}
+
 		function showGameResult(state) {
 				const handWinners = state.handWinnerNames || [];
 				const isGameOver = state.isGameOver === true || Boolean(state.winnerPlayerId) || state.phase === 6;
@@ -341,6 +357,7 @@
 				const privateCards = byId("privateCards");
 				const self = state.players.find(player => player.id.toLowerCase() === playerId);
 				updateCards(privateCards, self?.holeCards || [], handChanged);
+				renderEquity(state);
 
 				const phaseWaiting = state.phase === 0;
 				const phaseComplete = state.phase === 5;

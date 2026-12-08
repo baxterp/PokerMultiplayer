@@ -111,9 +111,14 @@ public sealed class PokerBrowserTests
         host.PageError += (_, error) => pageErrors.Add(error);
         guest.PageError += (_, error) => pageErrors.Add(error);
         await JoinAsync(guest, code, "Bob");
+        await Expect(host.Locator("#equityMeter")).ToBeHiddenAsync();
         await host.Locator("#startHand").ClickAsync();
 
         await Expect(host.Locator("#potLabel")).ToHaveTextAsync("Pot £100,000");
+        await Expect(host.Locator("#equityMeter")).ToBeVisibleAsync();
+        await Expect(guest.Locator("#equityMeter")).ToBeVisibleAsync();
+        Assert.That(await host.Locator("#equityValue").InnerTextAsync(), Does.Match("^\\d{1,3}%$"));
+        Assert.That(await host.Locator("#equityProgress").EvaluateAsync<double>("element => Number(element.value)"), Is.InRange(0, 100));
         await Expect(host.Locator("#privateCards .playing-card")).ToHaveCountAsync(2);
         await Expect(host.Locator("#players .player-seat").Nth(1).Locator(".playing-card")).ToHaveCountAsync(0);
         await Expect(guest.Locator("#actionControls")).ToBeVisibleAsync();

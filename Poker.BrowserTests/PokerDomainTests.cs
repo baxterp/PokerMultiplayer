@@ -55,6 +55,28 @@ public sealed class PokerDomainTests
     }
 
     [Test]
+    public void EquityCalculatorSplitsGuaranteedBoardWinAndIsDeterministic()
+    {
+        var holeCards = new[]
+        {
+            new Card(Rank.Two, Suit.Clubs),
+            new Card(Rank.Three, Suit.Clubs)
+        };
+        var communityCards = new[]
+        {
+            new Card(Rank.Ten, Suit.Hearts), new Card(Rank.Jack, Suit.Hearts),
+            new Card(Rank.Queen, Suit.Hearts), new Card(Rank.King, Suit.Hearts),
+            new Card(Rank.Ace, Suit.Hearts)
+        };
+
+        var equity = PokerEquityCalculator.Calculate(holeCards, communityCards, opponentCount: 2);
+
+        Assert.That(equity, Is.EqualTo(1d / 3).Within(0.000_000_001));
+        Assert.That(PokerEquityCalculator.Calculate(holeCards, communityCards, opponentCount: 2), Is.EqualTo(equity));
+        Assert.That(PokerEquityCalculator.Calculate(holeCards, communityCards, opponentCount: 0), Is.EqualTo(1d));
+    }
+
+    [Test]
     public void DisconnectSplitsRemainingStackAcrossOtherPlayers()
     {
         var room = PokerRoom.Create("1234", "Alice", "alice", DateTimeOffset.UtcNow);
@@ -80,6 +102,11 @@ public sealed class PokerDomainTests
 
         Assert.That(view.Players.Single(player => player.Id == room.HostPlayerId).HoleCards, Has.Count.EqualTo(2));
         Assert.That(view.Players.Single(player => player.Id != room.HostPlayerId).HoleCards, Is.Null);
+        Assert.That(view.PlayerEquity, Is.InRange(0, 1));
+
+        var otherView = room.ViewFor(room.Players[1].Id);
+        Assert.That(otherView.PlayerEquity, Is.InRange(0, 1));
+        Assert.That(otherView.Players.Single(player => player.Id == room.HostPlayerId).HoleCards, Is.Null);
     }
 
     [Test]

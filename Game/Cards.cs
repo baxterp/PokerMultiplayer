@@ -94,4 +94,5 @@ public sealed record GameView(
     bool IsGameOver,
     long LastActionAmount,
     Guid? LastActionPlayerId,
-    long LastActionNumber);
+    long LastActionNumber,
+    double? PlayerEquity);

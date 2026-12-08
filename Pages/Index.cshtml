@@ -53,6 +53,14 @@
             <div class="player-hand">
                 <p>Your private cards</p>
                 <div id="privateCards" class="cards-row"></div>
+                <div id="equityMeter" class="equity-meter" hidden>
+                    <div class="equity-heading">
+                        <span>Estimated chance to win</span>
+                        <output id="equityValue">0%</output>
+                    </div>
+                    <progress id="equityProgress" max="100" value="0" aria-label="Estimated chance to win against random hands"></progress>
+                    <span class="equity-note">Against random opponent hands</span>
+                </div>
             </div>
         </div>
 
