@@ -25,6 +25,7 @@ public sealed class PokerHub(PokerRoomStore store) : Hub
             var joined = await store.JoinAsync(code.Trim(), playerName, Context.ConnectionId, Context.ConnectionAborted);
             await Groups.AddToGroupAsync(Context.ConnectionId, joined.Code, Context.ConnectionAborted);
             await BroadcastStateAsync(joined.Code, Context.ConnectionAborted);
+
             return joined;
         }
         catch (InvalidOperationException exception)
