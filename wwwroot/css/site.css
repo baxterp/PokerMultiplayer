@@ -327,6 +327,7 @@ body {
   box-shadow: inset 0 0 0 4px #0a0a09, inset 0 0 0 5px #b38d4d, 0 9px 18px #0008;
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 700;
+  transition: translate .18s ease, scale .18s ease, filter .18s ease, box-shadow .18s ease;
 }
 
 .playing-card::before {
@@ -400,6 +401,14 @@ body {
 .playing-card.red-card .card-suit,
 .playing-card.red-card .card-emblem {
   color: #ff958c;
+}
+
+.playing-card:hover {
+  z-index: 3;
+  translate: 0 -8px;
+  scale: 1.04;
+  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 4px #0a0a09, inset 0 0 0 5px #e6c46b, 0 14px 28px #e6c46b55;
 }
 
 .playing-card.card-deal {

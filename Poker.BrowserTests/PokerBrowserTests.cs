@@ -245,6 +245,10 @@ public sealed class PokerBrowserTests
             "element => getComputedStyle(element).backgroundColor"), Is.EqualTo("rgba(0, 0, 0, 0)"));
         Assert.That(await host.Locator("#privateCards .playing-card").First.EvaluateAsync<string>(
             "element => getComputedStyle(element).boxShadow"), Does.Contain("inset"));
+        await firstCard.EvaluateAsync("element => Promise.all(element.getAnimations().map(animation => animation.finished))");
+        await firstCard.HoverAsync();
+        await Expect(firstCard).ToHaveCSSAsync("translate", "0px -8px");
+        await Expect(firstCard).ToHaveCSSAsync("scale", "1.04");
 
         await host.SetViewportSizeAsync(390, 844);
         Assert.That(await host.Locator("#privateCards .playing-card").First.EvaluateAsync<double>(
