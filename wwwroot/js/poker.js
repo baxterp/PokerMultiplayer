@@ -319,13 +319,22 @@
 				byId("gameMessage").textContent = state.message || "";
 				const players = byId("players");
 				players.replaceChildren();
+				const biggestCash = state.players.reduce((biggest, player) => Math.max(biggest, player.chips), 0);
 				for (const player of state.players) {
 						const seat = document.createElement("article");
-						seat.className = `player-seat${player.id.toLowerCase() === state.currentPlayerId?.toLowerCase() ? " current-turn" : ""}`;
+						const seatClasses = ["player-seat"];
+						if (player.id.toLowerCase() === state.currentPlayerId?.toLowerCase()) {
+								seatClasses.push("current-turn");
+						}
+						if (player.chips === biggestCash) {
+								seatClasses.push("cash-leader");
+						}
+						seat.className = seatClasses.join(" ");
 						seat.dataset.playerId = player.id.toLowerCase();
 						const name = document.createElement("strong");
 						name.textContent = player.name + (player.id.toLowerCase() === playerId ? " (you)" : "");
 						const balance = document.createElement("span");
+						balance.className = "player-balance";
 						balance.textContent = formatMoney(player.chips);
 						const status = document.createElement("span");
 						status.className = "player-status";

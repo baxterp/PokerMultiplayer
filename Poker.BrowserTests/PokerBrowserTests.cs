@@ -302,6 +302,10 @@ public sealed class PokerBrowserTests
         await Expect(host.Locator("#phaseLabel")).ToHaveTextAsync("Hand complete");
         await Expect(host.Locator("#players")).ToContainTextAsync("£1,440,000");
         await Expect(host.Locator("#players")).ToContainTextAsync("£1,560,000");
+        Assert.That(await host.Locator("#players .player-seat").Nth(0).GetAttributeAsync("class"), Does.Not.Contain("cash-leader"));
+        Assert.That(await host.Locator("#players .player-seat").Nth(1).GetAttributeAsync("class"), Does.Contain("cash-leader"));
+        Assert.That(await host.Locator("#players .player-balance").Nth(0).EvaluateAsync<double>(
+            "element => parseFloat(getComputedStyle(element).fontSize)"), Is.GreaterThan(16));
         await Expect(host.Locator("#notifications")).ToContainTextAsync("Bob won the hand");
     }
 
