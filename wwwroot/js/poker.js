@@ -379,6 +379,9 @@
 
 				const phaseWaiting = state.phase === 0;
 				const phaseComplete = state.phase === 5;
+				if (phaseComplete || state.phase === 6) {
+						byId("betAmount").value = state.minimumBet;
+				}
 				const isHost = state.hostPlayerId.toLowerCase() === playerId;
 				byId("waitingMessage").hidden = !phaseWaiting;
 				byId("startHand").hidden = !(isHost && (phaseWaiting || phaseComplete));

@@ -58,7 +58,7 @@ public sealed class PokerBrowserTests
     }
 
     [Test]
-    public async Task LobbyValidatesNamesCodesAndFourPlayerLimit()
+    public async Task LobbyValidatesNamesCodesAndSixPlayerLimit()
     {
         var host = await NewPageAsync();
         await host.Locator("#createRoom").ClickAsync();
@@ -70,7 +70,7 @@ public sealed class PokerBrowserTests
         var code = await host.Locator("#roomCode").InnerTextAsync();
         Assert.That(code, Does.Match("^\\d{4}$"));
 
-        await host.Context.GrantPermissionsAsync(["clipboard-read", "clipboard-write"]);
+        await host.Context.GrantPermissionsAsync(new[] { "clipboard-read", "clipboard-write" });
         await host.Locator("#copyCode").ClickAsync();
         Assert.That(await host.EvaluateAsync<string>("() => navigator.clipboard.readText()"), Is.EqualTo(code));
 
@@ -94,11 +94,15 @@ public sealed class PokerBrowserTests
         var dave = await NewPageAsync();
         await JoinAsync(dave, code, "Dave");
         var fifth = await NewPageAsync();
-        await fifth.Locator("#playerName").FillAsync("Eve");
-        await fifth.Locator("#joinCode").FillAsync(code);
-        await fifth.Locator("#joinRoom").ClickAsync();
-        await Expect(fifth.Locator("#errorMessage")).ToContainTextAsync("already has four players");
-        await Expect(host.Locator("#players .player-seat")).ToHaveCountAsync(4);
+        await JoinAsync(fifth, code, "Eve");
+        var sixth = await NewPageAsync();
+        await JoinAsync(sixth, code, "Frank");
+        var seventh = await NewPageAsync();
+        await seventh.Locator("#playerName").FillAsync("Grace");
+        await seventh.Locator("#joinCode").FillAsync(code);
+        await seventh.Locator("#joinRoom").ClickAsync();
+        await Expect(seventh.Locator("#errorMessage")).ToContainTextAsync("already has six players");
+        await Expect(host.Locator("#players .player-seat")).ToHaveCountAsync(6);
         Assert.That(await host.Locator("#startHand").IsDisabledAsync(), Is.False);
     }
 

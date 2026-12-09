@@ -5,9 +5,9 @@ namespace Poker.Game;
 public sealed class PokerRoom
 {
     public const long StartingChips = 1_000_000;
-    public const long MinimumBet = 10_000;
+    public const long MinimumBet = 50_000;
     public const long AnteAmount = 50_000;
-    public const int MaximumPlayers = 4;
+    public const int MaximumPlayers = 6;
     public const int MaximumNameLength = 24;
 
     public string Code { get; set; } = string.Empty;
@@ -63,7 +63,7 @@ public sealed class PokerRoom
 
         if (ActivePlayers.Count >= MaximumPlayers)
         {
-            throw new InvalidOperationException("This room already has four players.");
+            throw new InvalidOperationException("This room already has six players.");
         }
 
         if (ActivePlayers.Any(player => string.Equals(player.Name, name.Trim(), StringComparison.OrdinalIgnoreCase)))
@@ -93,7 +93,7 @@ public sealed class PokerRoom
         var players = ActivePlayers.ToList();
         if (players.Count is < 2 or > MaximumPlayers)
         {
-            throw new InvalidOperationException("A game needs two to four players to start.");
+            throw new InvalidOperationException("A game needs two to six players to start.");
         }
 
         if (players.Any(player => player.Chips <= 0))

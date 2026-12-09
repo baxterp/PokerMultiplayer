@@ -25,7 +25,7 @@
                 </div>
             </div>
         </div>
-        <p class="rules-note">2–4 players · £1,000,000 starting stack · £10,000 minimum opening bet</p>
+        <p class="rules-note">2–6 players · £1,000,000 starting stack · £50,000 minimum opening bet</p>
     </section>
 
     <p id="errorMessage" class="error-message" role="alert" hidden></p>
@@ -66,7 +66,7 @@
         </div>
 
         <p id="gameMessage" class="game-message" aria-live="polite"></p>
-        <div id="waitingMessage" class="waiting-message" hidden>Waiting for 2–4 players. Share the room code to invite others.</div>
+        <div id="waitingMessage" class="waiting-message" hidden>Waiting for 2–6 players. Share the room code to invite others.</div>
         <div class="table-controls">
             <button id="startHand" class="button button-primary" type="button" hidden>Start hand</button>
             <div id="actionControls" class="action-controls" hidden>
@@ -74,7 +74,7 @@
                 <button id="callAction" class="button button-secondary" type="button">Call</button>
                 <label class="bet-control" for="betAmount">
                     Bet / raise to £
-                    <input id="betAmount" type="number" min="10000" step="1000" value="10000" />
+                    <input id="betAmount" type="number" min="50000" step="1000" value="50000" />
                 </label>
                 <button id="betAction" class="button button-primary" type="button">Bet</button>
                 <button id="foldAction" class="button button-danger" type="button">Fold</button>
