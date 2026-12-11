@@ -312,10 +312,11 @@
 				} catch (error) {
 						console.warn("Unable to animate bet chips.", error);
 				}
-				if (state.message && state.message !== lastNotifiedEvent) {
+				const eventKey = `${state.handNumber}:${state.lastActionNumber}:${state.message || ""}`;
+				if (state.message && eventKey !== lastNotifiedEvent) {
 						showToast(state.message);
 				}
-				lastNotifiedEvent = state.message || null;
+				lastNotifiedEvent = state.message ? eventKey : null;
 				const isSoloGame = state.players.some(player => player.isBot);
 				byId("roomCodeLabel").textContent = isSoloGame ? "SOLO TABLE" : "ROOM CODE";
 				byId("roomCode").textContent = isSoloGame ? "You vs. two bots" : state.code;

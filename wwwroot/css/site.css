@@ -285,19 +285,26 @@ body {
 }
 
 .player-seat.cash-leader {
-  border-color: #e6c46b;
-  background: linear-gradient(135deg, #3a321c, #071d19ee);
-  box-shadow: 0 0 0 2px #e6c46b55, 0 0 16px #e6c46b33;
+  border-color: #62cbb2;
+  background: linear-gradient(135deg, #16463c, #071d19ee);
+  box-shadow: 0 0 0 2px #62cbb255, 0 0 16px #62cbb233;
 }
 
 .player-seat.cash-leader > strong,
 .player-seat.cash-leader .player-balance {
-  color: #ffe28a;
+  color: #b4f1df;
 }
 
 .player-seat.current-turn {
   border-color: #f2d783;
-  box-shadow: 0 0 0 3px #f2d78355, 0 8px 24px #0005;
+  background: linear-gradient(135deg, #51421b, #14221d);
+  box-shadow: 0 0 0 3px #f2d78388, 0 8px 24px #0007;
+}
+
+.player-seat.current-turn > strong,
+.player-seat.current-turn .player-status,
+.player-seat.current-turn .player-balance {
+  color: #ffe28a;
 }
 
 .player-status {

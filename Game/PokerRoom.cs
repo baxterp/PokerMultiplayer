@@ -221,13 +221,14 @@ public sealed class PokerRoom
 
         PendingPlayerIds.Remove(player.Id);
         LastActionPlayerId = player.Id;
+        var actorName = player.IsBot ? $"{player.Name} (bot)" : player.Name;
         Message = action switch
         {
-            PlayerAction.Check => $"{player.Name} checked.",
-            PlayerAction.Call => $"{player.Name} called.",
-            PlayerAction.Bet => $"{player.Name} bet £{targetContribution:N0}.",
-            PlayerAction.Raise => $"{player.Name} raised to £{targetContribution:N0}.",
-            PlayerAction.Fold => $"{player.Name} folded.",
+            PlayerAction.Check => $"{actorName} checked.",
+            PlayerAction.Call => $"{actorName} called.",
+            PlayerAction.Bet => $"{actorName} bet £{targetContribution:N0}.",
+            PlayerAction.Raise => $"{actorName} raised to £{targetContribution:N0}.",
+            PlayerAction.Fold => $"{actorName} folded.",
             _ => null
         };
 
@@ -248,46 +249,50 @@ public sealed class PokerRoom
         }
     }
 
-    public void PlayBotActions()
+    public bool PlayNextBotAction()
     {
-        while (IsHandInProgress() && CurrentPlayerId is Guid playerId)
+        if (!IsHandInProgress() || CurrentPlayerId is not Guid playerId)
         {
-            var player = ActivePlayers.First(candidate => candidate.Id == playerId);
-            if (!player.IsBot)
-            {
-                return;
-            }
+            return false;
+        }
 
-            var opponentCount = Contenders().Count(candidate => candidate.Id != player.Id);
-            var equity = PokerEquityCalculator.Calculate(player.HoleCards, CommunityCards, opponentCount);
-            if (CurrentBet == 0)
-            {
-                if (equity >= 0.72 && player.Chips >= MinimumBet)
-                {
-                    Act(player.Id, PlayerAction.Bet, player.StreetContribution + MinimumBet);
-                }
-                else
-                {
-                    Act(player.Id, PlayerAction.Check);
-                }
+        var player = ActivePlayers.First(candidate => candidate.Id == playerId);
+        if (!player.IsBot)
+        {
+            return false;
+        }
 
-                continue;
-            }
-
-            var callAmount = Phase == GamePhase.PreFlop
-                ? MinimumBet
-                : CurrentBet - player.StreetContribution;
-            var effectiveCall = Math.Min(player.Chips, callAmount);
-            var potOdds = effectiveCall / (double)(Pot + effectiveCall);
-            if (equity < Math.Min(0.95, potOdds + 0.08))
+        var opponentCount = Contenders().Count(candidate => candidate.Id != player.Id);
+        var equity = PokerEquityCalculator.Calculate(player.HoleCards, CommunityCards, opponentCount);
+        if (CurrentBet == 0)
+        {
+            if (equity >= 0.72 && player.Chips >= MinimumBet)
             {
-                Act(player.Id, PlayerAction.Fold);
+                Act(player.Id, PlayerAction.Bet, player.StreetContribution + MinimumBet);
             }
             else
             {
-                Act(player.Id, PlayerAction.Call);
+                Act(player.Id, PlayerAction.Check);
             }
+
+            return true;
         }
+
+        var callAmount = Phase == GamePhase.PreFlop
+            ? MinimumBet
+            : CurrentBet - player.StreetContribution;
+        var effectiveCall = Math.Min(player.Chips, callAmount);
+        var potOdds = effectiveCall / (double)(Pot + effectiveCall);
+        if (equity < Math.Min(0.95, potOdds + 0.08))
+        {
+            Act(player.Id, PlayerAction.Fold);
+        }
+        else
+        {
+            Act(player.Id, PlayerAction.Call);
+        }
+
+        return true;
     }
 
     public void Disconnect(string connectionId)

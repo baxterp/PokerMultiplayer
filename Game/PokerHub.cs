@@ -4,6 +4,8 @@ namespace Poker.Game;
 
 public sealed class PokerHub(PokerRoomStore store) : Hub
 {
+    private static readonly TimeSpan BotActionDelay = TimeSpan.FromMilliseconds(1100);
+
     public async Task<JoinedRoom> CreateRoom(string playerName)
     {
         try
@@ -56,14 +58,10 @@ public sealed class PokerHub(PokerRoomStore store) : Hub
         {
             var (code, view) = await store.UpdateForConnectionAsync(
                 Context.ConnectionId,
-                (room, player) =>
-                {
-                    room.StartHand(player.Id);
-                    room.PlayBotActions();
-                },
+                (room, player) => room.StartHand(player.Id),
                 Context.ConnectionAborted);
             await BroadcastStateAsync(code, Context.ConnectionAborted);
-            return view;
+            return await PlayBotActionsAsync(view, Context.ConnectionAborted);
         }
         catch (InvalidOperationException exception)
         {
@@ -82,14 +80,10 @@ public sealed class PokerHub(PokerRoomStore store) : Hub
         {
             var (code, view) = await store.UpdateForConnectionAsync(
                 Context.ConnectionId,
-                (room, player) =>
-                {
-                    room.Act(player.Id, parsedAction, targetContribution);
-                    room.PlayBotActions();
-                },
+                (room, player) => room.Act(player.Id, parsedAction, targetContribution),
                 Context.ConnectionAborted);
             await BroadcastStateAsync(code, Context.ConnectionAborted);
-            return view;
+            return await PlayBotActionsAsync(view, Context.ConnectionAborted);
         }
         catch (InvalidOperationException exception)
         {
@@ -113,5 +107,29 @@ public sealed class PokerHub(PokerRoomStore store) : Hub
         var recipientViews = await store.GetViewsForRoomAsync(code, cancellationToken);
         await Task.WhenAll(recipientViews.Select(recipient =>
             Clients.Client(recipient.ConnectionId).SendAsync("StateChanged", recipient.View, cancellationToken)));
+    }
+
+    private async Task<GameView> PlayBotActionsAsync(GameView view, CancellationToken cancellationToken)
+    {
+        while (view.CurrentPlayerId is Guid currentPlayerId &&
+               view.Players.Any(player => player.Id == currentPlayerId && player.IsBot))
+        {
+            await Task.Delay(BotActionDelay, cancellationToken);
+
+            var botActed = false;
+            var (updatedCode, updatedView) = await store.UpdateForConnectionAsync(
+                Context.ConnectionId,
+                (room, _) => botActed = room.PlayNextBotAction(),
+                cancellationToken);
+            if (!botActed)
+            {
+                return updatedView;
+            }
+
+            await BroadcastStateAsync(updatedCode, cancellationToken);
+            view = updatedView;
+        }
+
+        return view;
     }
 }
