@@ -82,7 +82,7 @@
 				}
 		}
 
-		async function joinRoom(create) {
+		async function joinRoom(create, singlePlayer = false) {
 				showError("");
 				const name = byId("playerName").value.trim();
 				if (!name || name.length > 24) {
@@ -92,16 +92,20 @@
 
 				try {
 						await ensureConnection();
-						const joined = create
-								? await connection.invoke("CreateRoom", name)
-								: await connection.invoke("JoinRoom", byId("joinCode").value.trim(), name);
+						const joined = singlePlayer
+								? await connection.invoke("CreateSinglePlayerGame", name)
+								: create
+										? await connection.invoke("CreateRoom", name)
+										: await connection.invoke("JoinRoom", byId("joinCode").value.trim(), name);
 						playerId = joined.playerId.toLowerCase();
 						currentState = joined.view;
 						byId("lobby").hidden = true;
 						byId("game").hidden = false;
 						render(currentState);
 						startStateSync();
-						if (create) {
+						if (singlePlayer) {
+								showToast("Solo table ready. You are playing against two bots.");
+						} else if (create) {
 								showToast(`Room ${joined.code} created. Share the code to invite players.`);
 						}
 				} catch (error) {
@@ -312,7 +316,10 @@
 						showToast(state.message);
 				}
 				lastNotifiedEvent = state.message || null;
-				byId("roomCode").textContent = state.code;
+				const isSoloGame = state.players.some(player => player.isBot);
+				byId("roomCodeLabel").textContent = isSoloGame ? "SOLO TABLE" : "ROOM CODE";
+				byId("roomCode").textContent = isSoloGame ? "You vs. two bots" : state.code;
+				byId("copyCode").hidden = isSoloGame;
 				byId("phaseLabel").textContent = phaseNames[state.phase] || "Game";
 				byId("handNumber").textContent = state.handNumber ? `Hand ${state.handNumber}` : "No hand started";
 				byId("potLabel").textContent = `Pot ${formatMoney(state.pot)}`;
@@ -338,7 +345,8 @@
 						balance.textContent = formatMoney(player.chips);
 						const status = document.createElement("span");
 						status.className = "player-status";
-						status.textContent = player.folded ? "Folded" : player.allIn ? "All in" : !player.isConnected ? "Disconnected" : player.id.toLowerCase() === state.hostPlayerId.toLowerCase() ? "Host" : "In game";
+						const playerStatus = player.folded ? "Folded" : player.allIn ? "All in" : !player.isConnected ? "Disconnected" : player.id.toLowerCase() === state.hostPlayerId.toLowerCase() ? "Host" : "In game";
+						status.textContent = player.isBot ? `${playerStatus} · Bot` : playerStatus;
 						seat.append(name, balance, status);
 						if (player.holeCards) {
 										const cards = document.createElement("div");
@@ -383,7 +391,7 @@
 						byId("betAmount").value = state.minimumBet;
 				}
 				const isHost = state.hostPlayerId.toLowerCase() === playerId;
-				byId("waitingMessage").hidden = !phaseWaiting;
+				byId("waitingMessage").hidden = !phaseWaiting || isSoloGame;
 				byId("startHand").hidden = !(isHost && (phaseWaiting || phaseComplete));
 				byId("startHand").disabled = state.players.length < 2;
 				byId("startHand").textContent = phaseComplete ? "Deal next hand" : "Start hand";
@@ -415,6 +423,7 @@
 		}
 
 		byId("createRoom").addEventListener("click", () => joinRoom(true));
+		byId("createSoloGame").addEventListener("click", () => joinRoom(false, true));
 		byId("joinRoom").addEventListener("click", () => joinRoom(false));
 		byId("closeWinnerModal").addEventListener("click", () => byId("winnerModal").close());
 		byId("copyCode").addEventListener("click", async () => {

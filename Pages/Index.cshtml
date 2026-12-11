@@ -8,7 +8,7 @@
     <header class="app-heading">
         <p class="eyebrow">PRIVATE TABLES · PLAY MONEY</p>
         <h1>River Room</h1>
-        <p>Play Texas Hold’em Poker with friends.</p>
+        <p>Play Texas Hold’em with friends or challenge two bots.</p>
     </header>
 
     <section id="lobby" class="lobby-panel" aria-labelledby="lobby-title">
@@ -17,6 +17,7 @@
         <input id="playerName" maxlength="24" autocomplete="nickname" placeholder="Enter your name" />
         <div class="lobby-actions">
             <button id="createRoom" class="button button-primary" type="button">Create a game</button>
+            <button id="createSoloGame" class="button button-secondary" type="button">Play solo vs. two bots</button>
             <div class="join-controls">
                 <label for="joinCode">Have a room code?</label>
                 <div class="join-row">
@@ -25,7 +26,7 @@
                 </div>
             </div>
         </div>
-        <p class="rules-note">2–6 players · £1,000,000 starting stack · £50,000 minimum opening bet</p>
+        <p class="rules-note">Multiplayer: 2–6 players · Solo: you vs. 2 bots · £1,000,000 stack · £50,000 minimum opening bet</p>
     </section>
 
     <p id="errorMessage" class="error-message" role="alert" hidden></p>
@@ -33,7 +34,7 @@
     <section id="game" class="game-panel" aria-live="polite" hidden>
         <div class="game-topbar">
             <div>
-                <p class="eyebrow">ROOM CODE</p>
+                <p id="roomCodeLabel" class="eyebrow">ROOM CODE</p>
                 <div id="roomCode" class="room-code"></div>
                 <button id="copyCode" class="copy-code" type="button">Copy code</button>
             </div>

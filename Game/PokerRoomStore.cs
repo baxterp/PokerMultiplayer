@@ -66,7 +66,17 @@ public sealed class PokerRoomStore : IHostedService
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
-    public async Task<JoinedRoom> CreateAsync(string name, string connectionId, CancellationToken cancellationToken)
+    public Task<JoinedRoom> CreateAsync(string name, string connectionId, CancellationToken cancellationToken) =>
+        CreateRoomAsync(name, connectionId, singlePlayer: false, cancellationToken);
+
+    public Task<JoinedRoom> CreateSinglePlayerAsync(string name, string connectionId, CancellationToken cancellationToken) =>
+        CreateRoomAsync(name, connectionId, singlePlayer: true, cancellationToken);
+
+    private async Task<JoinedRoom> CreateRoomAsync(
+        string name,
+        string connectionId,
+        bool singlePlayer,
+        CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken);
         try
@@ -79,7 +89,9 @@ public sealed class PokerRoomStore : IHostedService
                 code = RandomNumberGenerator.GetInt32(1000, 10000).ToString();
             } while (_rooms.ContainsKey(code));
 
-            var room = PokerRoom.Create(code, name, connectionId, DateTimeOffset.UtcNow);
+            var room = singlePlayer
+                ? PokerRoom.CreateSinglePlayer(code, name, connectionId, DateTimeOffset.UtcNow)
+                : PokerRoom.Create(code, name, connectionId, DateTimeOffset.UtcNow);
             _rooms.Add(code, room);
             await SaveLockedAsync(room, cancellationToken);
             var player = room.Players[0];

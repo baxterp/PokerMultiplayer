@@ -18,6 +18,20 @@ public sealed class PokerHub(PokerRoomStore store) : Hub
         }
     }
 
+    public async Task<JoinedRoom> CreateSinglePlayerGame(string playerName)
+    {
+        try
+        {
+            var joined = await store.CreateSinglePlayerAsync(playerName, Context.ConnectionId, Context.ConnectionAborted);
+            await Groups.AddToGroupAsync(Context.ConnectionId, joined.Code, Context.ConnectionAborted);
+            return joined;
+        }
+        catch (InvalidOperationException exception)
+        {
+            throw new HubException(exception.Message);
+        }
+    }
+
     public async Task<JoinedRoom> JoinRoom(string code, string playerName)
     {
         try
@@ -42,7 +56,11 @@ public sealed class PokerHub(PokerRoomStore store) : Hub
         {
             var (code, view) = await store.UpdateForConnectionAsync(
                 Context.ConnectionId,
-                (room, player) => room.StartHand(player.Id),
+                (room, player) =>
+                {
+                    room.StartHand(player.Id);
+                    room.PlayBotActions();
+                },
                 Context.ConnectionAborted);
             await BroadcastStateAsync(code, Context.ConnectionAborted);
             return view;
@@ -64,7 +82,11 @@ public sealed class PokerHub(PokerRoomStore store) : Hub
         {
             var (code, view) = await store.UpdateForConnectionAsync(
                 Context.ConnectionId,
-                (room, player) => room.Act(player.Id, parsedAction, targetContribution),
+                (room, player) =>
+                {
+                    room.Act(player.Id, parsedAction, targetContribution);
+                    room.PlayBotActions();
+                },
                 Context.ConnectionAborted);
             await BroadcastStateAsync(code, Context.ConnectionAborted);
             return view;

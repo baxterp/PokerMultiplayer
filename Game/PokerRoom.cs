@@ -9,6 +9,7 @@ public sealed class PokerRoom
     public const long AnteAmount = 50_000;
     public const int MaximumPlayers = 6;
     public const int MaximumNameLength = 24;
+    private static readonly string[] BotNames = ["Avery", "Blake", "Casey", "Drew", "Ellis", "Finley", "Harper", "Jordan", "Kai", "Logan", "Morgan", "Quinn"];
 
     public string Code { get; set; } = string.Empty;
     public DateTimeOffset CreatedUtc { get; set; }
@@ -44,9 +45,30 @@ public sealed class PokerRoom
         return room;
     }
 
+    public static PokerRoom CreateSinglePlayer(string code, string name, string connectionId, DateTimeOffset now)
+    {
+        var room = Create(code, name, connectionId, now);
+        var availableNames = BotNames
+            .Where(botName => !string.Equals(botName, name.Trim(), StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        for (var index = 0; index < 2; index++)
+        {
+            var nameIndex = RandomNumberGenerator.GetInt32(availableNames.Count);
+            room.Players.Add(new PokerPlayer { Name = availableNames[nameIndex], IsBot = true });
+            availableNames.RemoveAt(nameIndex);
+        }
+
+        return room;
+    }
+
     public PokerPlayer Join(string name, string connectionId)
     {
         ValidateName(name);
+        if (Players.Any(player => player.IsBot))
+        {
+            throw new InvalidOperationException("Solo games cannot be joined by other players.");
+        }
+
         var reconnectingPlayer = ActivePlayers.FirstOrDefault(player =>
             player.ConnectionId is null && string.Equals(player.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
         if (reconnectingPlayer is not null)
@@ -226,6 +248,48 @@ public sealed class PokerRoom
         }
     }
 
+    public void PlayBotActions()
+    {
+        while (IsHandInProgress() && CurrentPlayerId is Guid playerId)
+        {
+            var player = ActivePlayers.First(candidate => candidate.Id == playerId);
+            if (!player.IsBot)
+            {
+                return;
+            }
+
+            var opponentCount = Contenders().Count(candidate => candidate.Id != player.Id);
+            var equity = PokerEquityCalculator.Calculate(player.HoleCards, CommunityCards, opponentCount);
+            if (CurrentBet == 0)
+            {
+                if (equity >= 0.72 && player.Chips >= MinimumBet)
+                {
+                    Act(player.Id, PlayerAction.Bet, player.StreetContribution + MinimumBet);
+                }
+                else
+                {
+                    Act(player.Id, PlayerAction.Check);
+                }
+
+                continue;
+            }
+
+            var callAmount = Phase == GamePhase.PreFlop
+                ? MinimumBet
+                : CurrentBet - player.StreetContribution;
+            var effectiveCall = Math.Min(player.Chips, callAmount);
+            var potOdds = effectiveCall / (double)(Pot + effectiveCall);
+            if (equity < Math.Min(0.95, potOdds + 0.08))
+            {
+                Act(player.Id, PlayerAction.Fold);
+            }
+            else
+            {
+                Act(player.Id, PlayerAction.Call);
+            }
+        }
+    }
+
     public void Disconnect(string connectionId)
     {
         var player = Players.FirstOrDefault(candidate => candidate.ConnectionId == connectionId && !candidate.HasLeft);
@@ -299,7 +363,8 @@ public sealed class PokerRoom
                 player.ConnectionId is not null,
                 cardsAreVisible ? player.HoleCards.ToArray() : null,
                 player.StreetContribution,
-                cardsAreVisible ? HandEvaluator.DescribeBest(player.HoleCards.Concat(CommunityCards)) : null);
+                cardsAreVisible ? HandEvaluator.DescribeBest(player.HoleCards.Concat(CommunityCards)) : null,
+                player.IsBot);
         }).ToArray();
         double? playerEquity = activePlayer is not null && !activePlayer.Folded && IsHandInProgress()
             ? PokerEquityCalculator.Calculate(

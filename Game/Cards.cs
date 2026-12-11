@@ -57,6 +57,7 @@ public sealed class PokerPlayer
     public long Chips { get; set; } = 1_000_000;
     public string? ConnectionId { get; set; }
     public bool HasLeft { get; set; }
+    public bool IsBot { get; set; }
     public bool Folded { get; set; }
     public bool AllIn { get; set; }
     public List<Card> HoleCards { get; set; } = [];
@@ -73,7 +74,8 @@ public sealed record PlayerView(
     bool IsConnected,
     IReadOnlyList<Card>? HoleCards,
     long StreetContribution,
-    string? BestHandName);
+    string? BestHandName,
+    bool IsBot);
 
 public sealed record GameView(
     string Code,
