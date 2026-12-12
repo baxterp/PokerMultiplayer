@@ -551,7 +551,8 @@ public sealed class PokerRoom
             var eligible = contenders.Where(player => player.HandContribution >= level).ToArray();
             if (eligible.Length > 0)
             {
-                var best = eligible.Select(player => (Player: player, Value: HandEvaluator.BestOf(player.HoleCards.Concat(CommunityCards))))
+                var best = eligible
+                    .Select(player => (Player: player, Value: HandEvaluator.BestOf(player.HoleCards.Concat(CommunityCards))))
                     .OrderByDescending(entry => entry.Value)
                     .ToArray();
                 var winners = best.Where(entry => entry.Value.CompareTo(best[0].Value) == 0).Select(entry => entry.Player).ToArray();
@@ -611,6 +612,24 @@ public sealed class PokerRoom
             player.StreetContribution = 0;
             player.HandContribution = 0;
             player.AllIn = false;
+        }
+
+        // Keep all-in players in the current hand so they can win the pot, then
+        // eliminate anyone still broke after payouts are complete.
+        foreach (var player in Players.Where(player => !player.HasLeft && player.Chips <= 0))
+        {
+            player.HasLeft = true;
+            player.ConnectionId = null;
+            player.Folded = true;
+        }
+
+        if (Players.FirstOrDefault(player => player.Id == HostPlayerId)?.HasLeft == true)
+        {
+            var nextHost = ActivePlayers.FirstOrDefault();
+            if (nextHost is not null)
+            {
+                HostPlayerId = nextHost.Id;
+            }
         }
 
         Phase = ActivePlayers.Count >= 2 ? GamePhase.Complete : GamePhase.Closed;
