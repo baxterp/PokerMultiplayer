@@ -772,13 +772,16 @@ a:hover {
   z-index: 2000;
   top: 20px;
   right: 20px;
-  display: grid;
   width: min(440px, calc(100vw - 40px));
-  gap: 12px;
+  height: 0;
   pointer-events: none;
 }
 
 .event-toast {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
   padding: 18px 20px;
   border: 1px solid #d8bd70;
   border-left: 6px solid #f0cf71;
@@ -789,6 +792,7 @@ a:hover {
   font-size: 1rem;
   font-weight: 700;
   animation: toast-enter .2s ease-out;
+  transform-origin: top center;
 }
 
 .event-toast.is-error {
@@ -804,8 +808,8 @@ a:hover {
 }
 
 @keyframes toast-enter {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(-8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (max-width: 600px) {
