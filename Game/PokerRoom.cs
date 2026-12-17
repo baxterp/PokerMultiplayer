@@ -266,9 +266,11 @@ public sealed class PokerRoom
         var equity = PokerEquityCalculator.Calculate(player.HoleCards, CommunityCards, opponentCount);
         if (CurrentBet == 0)
         {
-            if (equity >= 0.72 && player.Chips >= MinimumBet)
+            if (equity >= 0.55 && player.Chips >= MinimumBet)
             {
-                Act(player.Id, PlayerAction.Bet, player.StreetContribution + MinimumBet);
+                var extraBet = (long)(Pot * Math.Max(0, equity - 0.55) * 0.5);
+                var betAmount = Math.Min(player.Chips, MinimumBet + extraBet);
+                Act(player.Id, PlayerAction.Bet, player.StreetContribution + betAmount);
             }
             else
             {
@@ -283,7 +285,16 @@ public sealed class PokerRoom
             : CurrentBet - player.StreetContribution;
         var effectiveCall = Math.Min(player.Chips, callAmount);
         var potOdds = effectiveCall / (double)(Pot + effectiveCall);
-        if (equity < Math.Min(0.95, potOdds + 0.08))
+        var maximumTarget = player.StreetContribution + player.Chips;
+        if (equity >= 0.65 && maximumTarget > CurrentBet)
+        {
+            var minimumRaiseTarget = CurrentBet + MinimumRaise;
+            var raiseTarget = maximumTarget < minimumRaiseTarget
+                ? maximumTarget
+                : Math.Min(maximumTarget, minimumRaiseTarget + Pot / 2);
+            Act(player.Id, PlayerAction.Raise, raiseTarget);
+        }
+        else if (equity < Math.Min(0.95, potOdds + 0.02))
         {
             Act(player.Id, PlayerAction.Fold);
         }
@@ -297,13 +308,18 @@ public sealed class PokerRoom
 
     public void Disconnect(string connectionId)
     {
-        var player = Players.FirstOrDefault(candidate => candidate.ConnectionId == connectionId && !candidate.HasLeft);
+        var player = Players.FirstOrDefault(candidate => candidate.ConnectionId == connectionId);
         if (player is null)
         {
             return;
         }
 
         player.ConnectionId = null;
+        if (player.HasLeft)
+        {
+            return;
+        }
+
         player.HasLeft = true;
         player.Folded = true;
         PendingPlayerIds.Remove(player.Id);
@@ -395,7 +411,8 @@ public sealed class PokerRoom
             WinnerPlayerId,
             Players.FirstOrDefault(player => player.Id == WinnerPlayerId)?.Name,
             HandWinnerNames.ToArray(),
-            WinnerPlayerId is not null || Phase == GamePhase.Closed && HandNumber > 0,
+            WinnerPlayerId is not null || Phase == GamePhase.Closed && HandNumber > 0 ||
+                Players.FirstOrDefault(player => player.Id == playerId)?.HasLeft == true,
             LastActionAmount,
             LastActionPlayerId,
             LastActionNumber,
@@ -619,7 +636,6 @@ public sealed class PokerRoom
         foreach (var player in Players.Where(player => !player.HasLeft && player.Chips <= 0))
         {
             player.HasLeft = true;
-            player.ConnectionId = null;
             player.Folded = true;
         }
 
@@ -640,6 +656,22 @@ public sealed class PokerRoom
     {
         if (HandNumber == 0 || WinnerPlayerId is not null)
         {
+            return;
+        }
+
+        var humanPlayers = Players.Where(player => !player.IsBot).ToArray();
+        if (Players.Any(player => player.IsBot) && humanPlayers.Length == 1 && humanPlayers[0].HasLeft)
+        {
+            var botWinner = ActivePlayers.OrderByDescending(player => player.Chips).FirstOrDefault();
+            if (botWinner is not null)
+            {
+                WinnerPlayerId = botWinner.Id;
+                Phase = GamePhase.Closed;
+                CurrentPlayerId = null;
+                PendingPlayerIds.Clear();
+                Message = $"{humanPlayers[0].Name} has been eliminated and lost the game. {botWinner.Name} wins the game.";
+            }
+
             return;
         }
 

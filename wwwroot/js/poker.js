@@ -47,6 +47,18 @@
 				}, 4500);
 		}
 
+		function updateBetActionAvailability() {
+				const input = byId("betAmount");
+				const self = currentState?.players.find(player => player.id.toLowerCase() === playerId);
+				const isMyTurn = currentState?.currentPlayerId?.toLowerCase() === playerId;
+				const amount = input.valueAsNumber;
+				const maximumTarget = self ? self.streetContribution + self.chips : 0;
+				const amountExceedsChips = !Number.isFinite(amount) || amount > maximumTarget;
+				const callAmount = self && currentState ? currentState.currentBet - self.streetContribution : 0;
+				byId("betAction").disabled = !isMyTurn || amountExceedsChips;
+				byId("callAction").disabled = !isMyTurn || callAmount <= 0 || amountExceedsChips;
+		}
+
 		async function ensureConnection() {
 				if (!connection) {
 						connection = new signalR.HubConnectionBuilder()
@@ -268,6 +280,7 @@
 		function showGameResult(state) {
 				const handWinners = state.handWinnerNames || [];
 				const isGameOver = state.isGameOver === true || Boolean(state.winnerPlayerId) || state.phase === 6;
+				const playerLost = playerId && !state.players.some(player => player.id.toLowerCase() === playerId);
 				const resultKey = isGameOver
 						? `game:${state.winnerPlayerId || state.winnerName || handWinners.join("|") || state.handNumber}`
 						: state.phase === 5 && handWinners.length ? `hand:${state.handNumber}` : null;
@@ -281,7 +294,9 @@
 				const winnerName = state.winnerName || winner?.name || handWinners[0] || "A player";
 				byId("winnerTitle").textContent = isGameOver ? "Game over" : "Hand complete";
 				byId("winnerMessage").textContent = isGameOver
-						? `${winnerName} wins the game!`
+						? playerLost
+							? state.winnerPlayerId ? `You lost the game. ${winnerName} wins.` : "You have been eliminated. You lost the game."
+							: `${winnerName} wins the game!`
 						: `${handWinners.join(" and ")} ${handWinners.length === 1 ? "wins" : "win"} the hand!`;
 				if (shownResultKey !== resultKey) {
 						shownResultKey = resultKey;
@@ -407,10 +422,12 @@
 						byId("callAction").textContent = callAmount > 0 ? `Call ${formatMoney(callAmount)}` : "Call";
 						byId("betAction").textContent = state.currentBet > 0 ? "Raise" : "Bet";
 						byId("betAmount").min = state.currentBet > 0 ? state.currentBet + state.minimumRaise : state.minimumBet;
+						byId("betAmount").max = ownContribution + self.chips;
 						if (Number(byId("betAmount").value) < Number(byId("betAmount").min)) {
 								byId("betAmount").value = byId("betAmount").min;
 						}
 				}
+				updateBetActionAvailability();
 		}
 
 		async function act(action, amount = 0) {
@@ -446,6 +463,7 @@
 		byId("checkAction").addEventListener("click", () => act("Check"));
 		byId("callAction").addEventListener("click", () => act("Call"));
 		byId("foldAction").addEventListener("click", () => act("Fold"));
+		byId("betAmount").addEventListener("input", updateBetActionAvailability);
 		byId("betAction").addEventListener("click", () => {
 				const action = currentState.currentBet > 0 ? "Raise" : "Bet";
 				act(action, Number(byId("betAmount").value));

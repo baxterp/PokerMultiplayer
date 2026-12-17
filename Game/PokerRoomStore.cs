@@ -129,6 +129,11 @@ public sealed class PokerRoomStore : IHostedService
         try
         {
             var (room, player) = FindByConnectionLocked(connectionId);
+            if (player.HasLeft)
+            {
+                throw new InvalidOperationException("You have been eliminated and lost the game.");
+            }
+
             update(room, player);
             await SaveLockedAsync(room, cancellationToken);
             return (room.Code, room.ViewFor(player.Id));
@@ -160,7 +165,7 @@ public sealed class PokerRoomStore : IHostedService
         {
             var room = await FindRoomLockedAsync(code, cancellationToken);
             return room.Players
-                .Where(player => !player.HasLeft && player.ConnectionId is not null)
+                .Where(player => player.ConnectionId is not null)
                 .Select(player => (player.ConnectionId!, room.ViewFor(player.Id)))
                 .ToArray();
         }
@@ -224,7 +229,7 @@ public sealed class PokerRoomStore : IHostedService
     {
         foreach (var room in _rooms.Values)
         {
-            var player = room.Players.FirstOrDefault(candidate => candidate.ConnectionId == connectionId && !candidate.HasLeft);
+            var player = room.Players.FirstOrDefault(candidate => candidate.ConnectionId == connectionId);
             if (player is not null)
             {
                 return (room, player);
