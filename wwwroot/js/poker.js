@@ -308,6 +308,7 @@
 		}
 
 		function render(state) {
+				const previousChips = previousStacks.get(playerId);
 				const handChanged = renderedHandNumber !== state.handNumber;
 				if (handChanged) {
 						previousPot = 0;
@@ -403,8 +404,9 @@
 
 				const phaseWaiting = state.phase === 0;
 				const phaseComplete = state.phase === 5;
-				if (phaseComplete || state.phase === 6) {
-						byId("betAmount").value = state.minimumBet;
+				const betAmount = byId("betAmount");
+				if (self && (handChanged || phaseComplete || state.phase === 6 || self.chips < previousChips)) {
+						betAmount.value = Math.min(state.minimumBet, self.chips);
 				}
 				const isHost = state.hostPlayerId.toLowerCase() === playerId;
 				byId("waitingMessage").hidden = !phaseWaiting || isSoloGame;
@@ -421,11 +423,8 @@
 						byId("callAction").disabled = callAmount === 0;
 						byId("callAction").textContent = callAmount > 0 ? `Call ${formatMoney(callAmount)}` : "Call";
 						byId("betAction").textContent = state.currentBet > 0 ? "Raise" : "Bet";
-						byId("betAmount").min = state.currentBet > 0 ? state.currentBet + state.minimumRaise : state.minimumBet;
-						byId("betAmount").max = ownContribution + self.chips;
-						if (Number(byId("betAmount").value) < Number(byId("betAmount").min)) {
-								byId("betAmount").value = byId("betAmount").min;
-						}
+						betAmount.min = state.currentBet > 0 ? state.currentBet + state.minimumRaise : state.minimumBet;
+						betAmount.max = ownContribution + self.chips;
 				}
 				updateBetActionAvailability();
 		}
