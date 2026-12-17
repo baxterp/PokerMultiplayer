@@ -1,0 +1,111 @@
+:root {
+  --page: #090e0e;
+  --panel: #141d1d;
+  --accent: #f0cf71;
+  --secondary: #275b4d;
+  --felt: #1d5945;
+  --felt-mid: #123a30;
+  --felt-edge: #0c2622;
+}
+
+[data-theme="ocean"] {
+  --page: #060f20;
+  --panel: #10233e;
+  --accent: #77dafa;
+  --secondary: #185184;
+  --felt: #175a91;
+  --felt-mid: #103969;
+  --felt-edge: #092344;
+}
+
+[data-theme="ruby"] {
+  --page: #18090f;
+  --panel: #30151f;
+  --accent: #ffafba;
+  --secondary: #843149;
+  --felt: #8b2444;
+  --felt-mid: #58152d;
+  --felt-edge: #350e1c;
+}
+
+[data-theme="violet"] {
+  --page: #100b1e;
+  --panel: #231938;
+  --accent: #d3afff;
+  --secondary: #583889;
+  --felt: #633e94;
+  --felt-mid: #402567;
+  --felt-edge: #25163e;
+}
+
+[data-theme="copper"] {
+  --page: #190f0a;
+  --panel: #312017;
+  --accent: #ffb577;
+  --secondary: #794123;
+  --felt: #884723;
+  --felt-mid: #572c18;
+  --felt-edge: #33190e;
+}
+
+[data-theme="arctic"] {
+  --page: #07161b;
+  --panel: #122d35;
+  --accent: #91f5ef;
+  --secondary: #18616c;
+  --felt: #126775;
+  --felt-mid: #084954;
+  --felt-edge: #062c37;
+}
+
+[data-theme="slate"] {
+  --page: #0c0d10;
+  --panel: #1e2026;
+  --accent: #e1e6f0;
+  --secondary: #484e5c;
+  --felt: #505867;
+  --felt-mid: #303641;
+  --felt-edge: #1d2028;
+}
+
+:root {
+  --eyebrow: color-mix(in srgb, var(--accent) 80%, var(--page));
+  --input-line: color-mix(in srgb, var(--accent) 36%, var(--panel));
+  --secondary-line: color-mix(in srgb, var(--accent) 25%, var(--secondary));
+  --chrome: color-mix(in srgb, var(--panel) 75%, var(--page));
+  --line: color-mix(in srgb, var(--accent) 22%, var(--panel));
+  --field: color-mix(in srgb, var(--page) 70%, var(--panel));
+  --seat: color-mix(in srgb, var(--page) 76%, transparent);
+}
+
+:root:is([data-theme="classic"], :not([data-theme])) {
+  --chrome: #111a1a;
+  --line: #2c413d;
+  --field: #0c1414;
+  --seat: #071d19bb;
+  --eyebrow: #b8a064;
+  --input-line: #435652;
+  --secondary-line: #3a7664;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--accent);
+}
+
+.theme-toggle:hover {
+  border-color: currentColor;
+  background: var(--felt-edge);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

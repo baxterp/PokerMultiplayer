@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -7,6 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="~/poker-favicon.svg" asp-append-version="true" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/themes.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="site-shell">
@@ -14,9 +15,24 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm site-nav">
             <div class="container site-nav-container">
                 <a class="navbar-brand site-brand" asp-area="" asp-page="/Index">River Room</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                <button id="themeToggle" class="theme-toggle" type="button" aria-label="Change theme">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path data-key="classic" data-name="Classic Green" fill="currentColor"
+                              d="M12 2C9 6 3 9 3 14a5 5 0 0 0 9 3 5 5 0 0 0 9-3c0-5-6-8-9-12ZM12 16l-2 6h4Z" />
+                        <path data-key="ocean" data-name="Deep Ocean" hidden
+                              d="M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0" />
+                        <path data-key="ruby" data-name="Ruby Lounge" hidden
+                              d="M2 9l5-6h10l5 6-10 12ZM2 9h20M12 3 8 9l4 12 4-12Z" />
+                        <path data-key="violet" data-name="Royal Violet" hidden
+                              d="M2 6l5 5 5-8 5 8 5-5-3 11H5ZM6 21h12" />
+                        <path data-key="copper" data-name="Copper Canyon" hidden
+                              d="M2 20 10 5l5 9 3-5 5 11ZM7 11l3 2 3-2M15 14l-3 6" />
+                        <path data-key="arctic" data-name="Arctic Ice" hidden
+                              d="M12 2v20M9 4l3 3 3-3M9 20l3-3 3 3M3 7l18 10M3 10l4-1-1-4M18 19l-1-4 4-1M3 17 21 7M3 14l4 1-1 4M18 5l-1 4 4 1" />
+                        <path data-key="slate" data-name="Silver Slate" hidden
+                              d="M21 14A9 9 0 0 1 10 3a9.5 9.5 0 1 0 11 11ZM18 2v6M15 5h6" />
+                    </svg>
                 </button>
             </div>
         </nav>

@@ -1,6 +1,6 @@
 html {
   font-size: 16px;
-  background: #090e0e;
+  background: var(--page);
 }
 
 [hidden] {
@@ -11,7 +11,7 @@ body {
   min-height: 100vh;
   margin: 0;
   color: #f2efe7;
-  background: #090e0e;
+  background: var(--page);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -19,8 +19,8 @@ body {
   margin-bottom: 0 !important;
   padding-top: .05rem;
   padding-bottom: .05rem;
-  border-bottom: 1px solid #293b39;
-  background: #111a1a !important;
+  border-bottom: 1px solid var(--line);
+  background: var(--chrome) !important;
 }
 
 .site-nav-container {
@@ -28,29 +28,10 @@ body {
 }
 
 .site-brand {
-  color: #f0d384 !important;
+  color: var(--accent) !important;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.45rem;
   font-weight: 700;
-}
-
-.site-nav-link {
-  color: #d3ded8 !important;
-  font-size: 1rem;
-}
-
-.site-nav-link:hover, .site-nav-link:focus-visible {
-  color: #f0d384 !important;
-}
-
-.navbar-toggler {
-  width: 52px;
-  min-height: 48px;
-  border-color: #667873;
-}
-
-.navbar-toggler-icon {
-  filter: invert(1);
 }
 
 .poker-app {
@@ -65,7 +46,7 @@ body {
 
 .app-heading h1 {
   margin: 0;
-  color: #f1d27b;
+  color: var(--accent);
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2.4rem, 7vw, 4rem);
 }
@@ -76,7 +57,7 @@ body {
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #b8a064;
+  color: var(--eyebrow);
   font-size: .72rem;
   font-weight: 800;
   letter-spacing: .16em;
@@ -84,9 +65,9 @@ body {
 
 .lobby-panel, .game-panel {
   overflow: hidden;
-  border: 1px solid #2c413d;
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: #141d1d;
+  background: var(--panel);
   box-shadow: 0 18px 48px #0008;
 }
 
@@ -98,7 +79,7 @@ body {
 
 .lobby-panel h2 {
   margin: 0 0 24px;
-  color: #f1d27b;
+  color: var(--accent);
   font-family: Georgia, "Times New Roman", serif;
   font-size: 2rem;
 }
@@ -115,16 +96,16 @@ body {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
-  border: 1px solid #435652;
+  border: 1px solid var(--input-line);
   border-radius: 9px;
-  background: #0c1414;
+  background: var(--field);
   color: #f2efe7;
   font: inherit;
 }
 
 .lobby-panel input:focus, .bet-control input:focus {
-  border-color: #e6c46b;
-  outline: 3px solid #e6c46b55;
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 33%, transparent);
 }
 
 .lobby-actions {
@@ -135,7 +116,7 @@ body {
 
 .join-controls {
   padding-top: 21px;
-  border-top: 1px solid #2c413d;
+  border-top: 1px solid var(--line);
 }
 
 .join-row {
@@ -179,14 +160,14 @@ body {
 
 .button-primary {
   color: #16150f;
-  background: #f0cf71;
-  box-shadow: 0 4px 16px #f0cf7133;
+  background: var(--accent);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .button-secondary {
   color: #e6f4ec;
-  background: #275b4d;
-  border-color: #3a7664;
+  background: var(--secondary);
+  border-color: var(--secondary-line);
 }
 
 .button-danger {
@@ -226,7 +207,7 @@ body {
 }
 
 .room-code {
-  color: #f1d27b;
+  color: var(--accent);
   font-size: 2.2rem;
   font-weight: 850;
   letter-spacing: .2em;
@@ -236,7 +217,7 @@ body {
   margin-top: 6px;
   padding: 3px 0;
   border: 0;
-  color: #e9cd7e;
+  color: var(--accent);
   background: none;
   font: inherit;
   font-size: 1rem;
@@ -259,7 +240,7 @@ body {
   min-height: 390px;
   padding: 28px;
   color: #fff;
-  background: radial-gradient(ellipse at center, #1d5945 0%, #123a30 62%, #0c2622 100%);
+  background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-mid) 62%, var(--felt-edge) 100%);
 }
 
 .players-grid {
@@ -275,7 +256,7 @@ body {
   padding: 12px;
   border: 1px solid #ffffff44;
   border-radius: 12px;
-  background: #071d19bb;
+  background: var(--seat);
 }
 
 .player-balance {
@@ -286,7 +267,7 @@ body {
 
 .player-seat.cash-leader {
   border-color: #62cbb2;
-  background: linear-gradient(135deg, #16463c, #071d19ee);
+  background: linear-gradient(135deg, var(--secondary), var(--field));
   box-shadow: 0 0 0 2px #62cbb255, 0 0 16px #62cbb233;
 }
 
@@ -304,7 +285,7 @@ body {
 .player-seat.current-turn > strong,
 .player-seat.current-turn .player-status,
 .player-seat.current-turn .player-balance {
-  color: #ffe28a;
+  color: var(--accent);
 }
 
 .player-status {
@@ -321,9 +302,9 @@ body {
   width: min(340px, 100%);
   margin: 14px auto 0;
   padding: 12px 16px;
-  border: 1px solid #d8b66d66;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #071d19bb;
+  background: var(--seat);
   text-align: left;
 }
 
@@ -338,7 +319,7 @@ body {
 }
 
 .equity-heading output {
-  color: #f0cf71;
+  color: var(--accent);
   font-size: 1.15rem;
   font-variant-numeric: tabular-nums;
 }
@@ -350,24 +331,24 @@ body {
   overflow: hidden;
   border: 0;
   border-radius: 999px;
-  background: #15231f;
-  accent-color: #e6c46b;
+  background: var(--field);
+  accent-color: var(--accent);
 }
 
 .equity-meter progress::-webkit-progress-bar {
   border-radius: 999px;
-  background: #15231f;
+  background: var(--field);
 }
 
 .equity-meter progress::-webkit-progress-value {
   border-radius: 999px;
-  background: linear-gradient(90deg, #317965, #e6c46b);
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
   transition: width .3s ease;
 }
 
 .equity-meter progress::-moz-progress-bar {
   border-radius: 999px;
-  background: linear-gradient(90deg, #317965, #e6c46b);
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
 }
 
 .equity-note {
@@ -384,7 +365,7 @@ body {
 }
 
 .pot-label.pot-increased {
-  color: #ffe28a;
+  color: var(--accent);
   transform: scale(1.12);
 }
 
@@ -398,7 +379,7 @@ body {
 
 .best-hand-label {
   margin: 6px 0 0;
-  color: #ffe28a;
+  color: var(--accent);
   font-size: 1.05rem;
   font-weight: 750;
 }
@@ -501,7 +482,7 @@ body {
   translate: 0 -8px;
   scale: 1.04;
   filter: brightness(1.12);
-  box-shadow: inset 0 0 0 4px #0a0a09, inset 0 0 0 5px #e6c46b, 0 14px 28px #e6c46b55;
+  box-shadow: inset 0 0 0 4px #0a0a09, inset 0 0 0 5px var(--accent), 0 14px 28px color-mix(in srgb, var(--accent) 33%, transparent);
 }
 
 .playing-card.card-deal {
@@ -663,9 +644,9 @@ body {
   position: static;
   margin-top: 32px;
   padding: 20px 0;
-  border-top: 1px solid #293b39;
+  border-top: 1px solid var(--line);
   color: #aebbb5;
-  background: #111a1a;
+  background: var(--chrome);
   text-align: center;
 }
 
@@ -673,9 +654,9 @@ body {
   display: inline-block;
   margin-left: 8px;
   padding: 2px 6px;
-  border: 1px solid #77663c;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #22261f;
+  background: var(--chrome);
   font-size: .85rem;
   text-decoration: none;
   transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, color .15s ease, transform .15s ease;
@@ -684,40 +665,40 @@ body {
 .footer-createdby:hover,
 .footer-createdby:focus-visible {
   transform: translateY(-1px);
-  border-color: #f0cf71;
+  border-color: var(--accent);
   color: #fff6d5;
-  background: #34382b;
-  box-shadow: 0 0 12px #f0cf7155;
+  background: var(--secondary);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 33%, transparent);
 }
 
 a {
-  color: #e9cd7e;
+  color: var(--accent);
 }
 
 a:hover {
-  color: #fff0b5;
+  color: var(--accent);
 }
 
 .copy-code {
   min-height: 48px;
   padding: 8px 14px;
-  border: 1px solid #77663c;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #22261f;
+  background: var(--chrome);
 }
 
 .copy-code:hover {
-  color: #fff0b5;
-  background: #303326;
+  color: var(--accent);
+  background: var(--secondary);
 }
 
 .winner-modal {
   width: min(460px, calc(100vw - 32px));
   padding: 0;
-  border: 1px solid #d5b66a;
+  border: 1px solid var(--accent);
   border-radius: 22px;
   color: #f2efe7;
-  background: #141d1d;
+  background: var(--panel);
   box-shadow: 0 24px 80px #000b;
 }
 
@@ -737,7 +718,7 @@ a:hover {
 
 .winner-modal h2 {
   margin: 0;
-  color: #f1d27b;
+  color: var(--accent);
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2rem, 8vw, 3rem);
 }
@@ -783,11 +764,11 @@ a:hover {
   right: 0;
   left: 0;
   padding: 18px 20px;
-  border: 1px solid #d8bd70;
-  border-left: 6px solid #f0cf71;
+  border: 1px solid var(--accent);
+  border-left: 6px solid var(--accent);
   border-radius: 12px;
   color: #fff9e9;
-  background: #172321f5;
+  background: var(--panel);
   box-shadow: 0 12px 35px #0009;
   font-size: 1rem;
   font-weight: 700;
