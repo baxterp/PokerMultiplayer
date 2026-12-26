@@ -17,10 +17,20 @@
 		let stateSyncTimer;
 		let lastAnimatedActionKey;
 		let lastAnimatedOutcomeHand;
+		let lastPrefilledTurn;
 		const previousContributions = new Map();
 		const previousStacks = new Map();
 		const handStartingStacks = new Map();
 		const knownHoleCards = new Map();
+
+		function cleanMessage(error, fallback) {
+				const text = (error && error.message) || "";
+				const match = text.match(/HubException:\s*(.+)$/s);
+				if (match) {
+						return match[1].trim();
+				}
+				return /unexpected error occurred invoking/i.test(text) || !text ? fallback : text;
+		}
 
 		function showError(message) {
 				const error = byId("errorMessage");
@@ -121,7 +131,7 @@
 								showToast(`Room ${joined.code} created. Share the code to invite players.`);
 						}
 				} catch (error) {
-						showError(error.message || "Unable to join the game.");
+						showError(cleanMessage(error, "Unable to join the game."));
 				}
 		}
 
@@ -362,7 +372,7 @@
 						balance.textContent = formatMoney(player.chips);
 						const status = document.createElement("span");
 						status.className = "player-status";
-						const playerStatus = player.folded ? "Folded" : player.allIn ? "All in" : !player.isConnected ? "Disconnected" : player.id.toLowerCase() === state.hostPlayerId.toLowerCase() ? "Host" : "In game";
+						const playerStatus = player.folded ? "Folded" : player.allIn ? "All in" : !player.isConnected && !player.isBot ? "Disconnected" : player.id.toLowerCase() === state.hostPlayerId.toLowerCase() ? "Host" : "In game";
 						status.textContent = player.isBot ? `${playerStatus} · Bot` : playerStatus;
 						seat.append(name, balance, status);
 						if (player.holeCards) {
@@ -405,7 +415,17 @@
 				const phaseWaiting = state.phase === 0;
 				const phaseComplete = state.phase === 5;
 				const betAmount = byId("betAmount");
-				if (self && (handChanged || phaseComplete || state.phase === 6 || self.chips < previousChips)) {
+				const myTurnNow = state.currentPlayerId?.toLowerCase() === playerId;
+				const turnKey = myTurnNow ? `${state.handNumber}:${state.phase}:${state.lastActionNumber}` : null;
+				if (self && myTurnNow) {
+						// Once per turn: suggest the lowest legal raise (or the opening bet).
+						if (turnKey !== lastPrefilledTurn) {
+								lastPrefilledTurn = turnKey;
+								const suggestion = state.currentBet > 0 ? state.currentBet + state.minimumRaise : state.minimumBet;
+								betAmount.value = Math.min(suggestion, self.streetContribution + self.chips);
+						}
+				} else if (self && (handChanged || phaseComplete || state.phase === 6 || self.chips < previousChips || lastPrefilledTurn)) {
+						lastPrefilledTurn = null;
 						betAmount.value = Math.min(state.minimumBet, self.chips);
 				}
 				const isHost = state.hostPlayerId.toLowerCase() === playerId;
@@ -435,7 +455,7 @@
 						const state = await connection.invoke("Act", action, amount);
 						render(state);
 				} catch (error) {
-						showError(error.message || "That action could not be completed.");
+						showError(cleanMessage(error, "That action could not be completed."));
 				}
 		}
 
@@ -456,7 +476,7 @@
 				try {
 						render(await connection.invoke("StartHand"));
 				} catch (error) {
-						showError(error.message || "Unable to start the hand.");
+						showError(cleanMessage(error, "Unable to start the hand."));
 				}
 		});
 		byId("checkAction").addEventListener("click", () => act("Check"));
@@ -465,6 +485,18 @@
 		byId("betAmount").addEventListener("input", updateBetActionAvailability);
 		byId("betAction").addEventListener("click", () => {
 				const action = currentState.currentBet > 0 ? "Raise" : "Bet";
-				act(action, Number(byId("betAmount").value));
+				const amount = Number(byId("betAmount").value);
+				const self = currentState.players.find(player => player.id.toLowerCase() === playerId);
+				const allIn = self && amount === self.streetContribution + self.chips;
+				const minimum = currentState.currentBet > 0
+						? currentState.currentBet + currentState.minimumRaise
+						: currentState.minimumBet;
+				if (amount < minimum && !allIn) {
+						showError(currentState.currentBet > 0
+								? `The minimum raise is to ${formatMoney(minimum)}.`
+								: `The opening bet must be at least ${formatMoney(minimum)}.`);
+						return;
+				}
+				act(action, amount);
 		});
 })();

@@ -341,6 +341,37 @@ public sealed class PokerRoom
         }
 
         Message = $"{player.Name} left. Their remaining chips were split among the other players.";
+        if (IsHandInProgress() && !player.IsBot && Players.Any(candidate => candidate.IsBot) &&
+            Players.Where(candidate => !candidate.IsBot).All(candidate => candidate.HasLeft))
+        {
+            // The only human walked away mid-hand: nobody is left to watch the bots, so
+            // abandon the hand, return every contribution and let the game end.
+            foreach (var contributor in Players.Where(candidate => candidate.HandContribution > 0))
+            {
+                var refundTo = contributor.HasLeft ? ActivePlayers.FirstOrDefault() : contributor;
+                if (refundTo is not null)
+                {
+                    refundTo.Chips += contributor.HandContribution;
+                    Pot -= contributor.HandContribution;
+                }
+
+                contributor.HandContribution = 0;
+            }
+
+            Pot = 0;
+            foreach (var participant in Players)
+            {
+                participant.StreetContribution = 0;
+                participant.AllIn = false;
+            }
+
+            CurrentPlayerId = null;
+            PendingPlayerIds.Clear();
+            Phase = GamePhase.Complete;
+            DeclareWinnerIfDecided();
+            return;
+        }
+
         if (Phase is GamePhase.PreFlop or GamePhase.Flop or GamePhase.Turn or GamePhase.River)
         {
             var contenders = Contenders().ToArray();
@@ -489,7 +520,7 @@ public sealed class PokerRoom
         }
 
         DealNextStreet();
-        if (Phase == GamePhase.Complete)
+        if (Phase is GamePhase.Complete or GamePhase.Closed)
         {
             return;
         }
